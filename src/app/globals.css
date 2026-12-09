@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
+  --color-acplus-teal: #139cba;
+  --color-acplus-green: #3aaf4d;
+  --color-acplus-lime: #a8cb38;
+  --color-acplus-teal-dark: #007a8b;
+  --color-acplus-heading: #111827;
+  --color-acplus-page: #f8fafc;
+  --color-acplus-card-header: #e6f6f2;
+  --background-image-acplus-gradient: linear-gradient(
+    149deg,
+    #007a8b 0%,
+    #3aaf4d 37%,
+    #a8cb38 86%
+  );
+}
+
+:root {
+  --font-outfit: "Outfit", "Segoe UI", sans-serif;
+  --background: #ffffff;
+  --foreground: #111827;
+}
+
+html,
+body {
+  height: 100%;
+  max-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-acplus-page);
+  color: var(--foreground);
+  font-family: var(--font-outfit), "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+[role="button"],
+a,
+label[for],
+select,
+summary,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, #139cba 45%, transparent);
+  outline-offset: 2px;
+}
