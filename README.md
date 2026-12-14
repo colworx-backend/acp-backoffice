@@ -2,7 +2,7 @@
 
 Private **view-only** ops dashboard for the delivery team.
 
-**Nav:** Activity · Health · Support  
+**Nav:** Activity · Health · Logs · Support  
 **UI:** Custom ops design (not a CMS 2.0 clone)  
 **Access intent:** Tailscale only · login later · demo open now
 

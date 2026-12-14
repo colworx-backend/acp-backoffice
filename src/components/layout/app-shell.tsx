@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   RefreshCw,
+  ScrollText,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import { emitBackofficeRefresh } from "@/lib/refresh";
 const NAV = [
   { href: "/activity", label: "Activity", icon: Activity },
   { href: "/health", label: "Health", icon: HeartPulse },
+  { href: "/logs", label: "Logs", icon: ScrollText },
   { href: "/support", label: "Support", icon: LifeBuoy },
 ] as const;
 
