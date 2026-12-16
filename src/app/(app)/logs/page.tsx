@@ -14,7 +14,30 @@ import { acplusUiClasses } from "@/lib/design-system";
 import { onBackofficeRefresh } from "@/lib/refresh";
 import { cn } from "@/lib/utils";
 
-type Tab = "crashes" | "curls" | "logins";
+type Tab = "crashes" | "curls" | "logins" | "cloudwatch";
+
+type CwGroup = { id: string; label: string; group: string };
+type CwEvent = {
+  id: string;
+  timestamp: string;
+  stream: string;
+  message: string;
+  preview: string;
+  level: "error" | "warn" | "info" | "debug" | "unknown";
+};
+type CwResponse = {
+  ok: boolean;
+  region: string;
+  groupId: string;
+  groupName: string;
+  groups: CwGroup[];
+  hours: number;
+  events: CwEvent[];
+  nextToken: string | null;
+  warning?: string;
+  error?: string;
+  fetchedAt?: string;
+};
 
 type SummaryResponse = {
   ok: boolean;
@@ -62,7 +85,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "crashes", label: "Crash logs" },
   { id: "curls", label: "Curl / outbound" },
   { id: "logins", label: "Login sessions" },
+  { id: "cloudwatch", label: "CloudWatch" },
 ];
+
+const CW_HOURS = [
+  { id: "1", label: "1h" },
+  { id: "6", label: "6h" },
+  { id: "24", label: "24h" },
+  { id: "72", label: "3d" },
+] as const;
 
 const DAY_OPTIONS = [
   { id: "1", label: "24h" },
@@ -105,6 +136,13 @@ export default function LogsPage() {
   const [crashModal, setCrashModal] = useState<CrashRow | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const [cwGroup, setCwGroup] = useState("servicev2");
+  const [cwHours, setCwHours] = useState("24");
+  const [cwData, setCwData] = useState<CwResponse | null>(null);
+  const [cwLoading, setCwLoading] = useState(false);
+  const [cwModal, setCwModal] = useState<CwEvent | null>(null);
+  const [cwCopied, setCwCopied] = useState(false);
+
   const loadSummary = useCallback(async () => {
     setLoadingSummary(true);
     try {
@@ -121,6 +159,7 @@ export default function LogsPage() {
   }, []);
 
   const loadList = useCallback(async () => {
+    if (tab === "cloudwatch") return;
     setLoadingList(true);
     setError("");
     try {
@@ -147,20 +186,46 @@ export default function LogsPage() {
     }
   }, [tab, page, pageSize, days, q, http, screen, device]);
 
+  const loadCloudWatch = useCallback(async () => {
+    setCwLoading(true);
+    setError("");
+    try {
+      const params = new URLSearchParams({
+        group: cwGroup,
+        hours: cwHours,
+        q,
+        limit: "50",
+      });
+      const res = await fetch(`/api/logs/cloudwatch?${params}`, {
+        cache: "no-store",
+      });
+      const json = (await res.json()) as CwResponse;
+      setCwData(json);
+      if (!json.ok) throw new Error(json.error || "CloudWatch failed.");
+      if (json.warning) setError(json.warning);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "CloudWatch failed.");
+    } finally {
+      setCwLoading(false);
+    }
+  }, [cwGroup, cwHours, q]);
+
   useEffect(() => {
     void loadSummary();
   }, [loadSummary]);
 
   useEffect(() => {
-    void loadList();
-  }, [loadList]);
+    if (tab === "cloudwatch") void loadCloudWatch();
+    else void loadList();
+  }, [tab, loadList, loadCloudWatch]);
 
   useEffect(() => {
     return onBackofficeRefresh(() => {
       void loadSummary();
-      void loadList();
+      if (tab === "cloudwatch") void loadCloudWatch();
+      else void loadList();
     });
-  }, [loadSummary, loadList]);
+  }, [loadSummary, loadList, loadCloudWatch, tab]);
 
   useEffect(() => {
     setPage(1);
@@ -179,8 +244,10 @@ export default function LogsPage() {
     if (tab === "crashes")
       return "Newest first (by Local_Date_Time). Preview + View more for full stack.";
     if (tab === "curls") return "Newest first by id.";
+    if (tab === "cloudwatch")
+      return `CloudWatch · ${cwData?.groupName || "…"} · last ${cwHours}h · newest first.`;
     return `Login sessions · ${days === "all" ? "all dates" : `last ${days}d`} · newest first.`;
-  }, [tab, days]);
+  }, [tab, days, cwHours, cwData?.groupName]);
 
   function applySearch(e: React.FormEvent) {
     e.preventDefault();
@@ -228,7 +295,7 @@ export default function LogsPage() {
               : ""}
           </p>
         </div>
-        {loadingSummary || loadingList ? (
+        {loadingSummary || loadingList || cwLoading ? (
           <span className="text-xs font-medium text-acplus-teal">Loading…</span>
         ) : null}
       </div>
@@ -295,7 +362,9 @@ export default function LogsPage() {
                     ? "Search crash, screen, user…"
                     : tab === "curls"
                       ? "Search URI, URL, error, user…"
-                      : "Search user, device, facility, session…"
+                      : tab === "cloudwatch"
+                        ? "Search CloudWatch message token…"
+                        : "Search user, device, facility, session…"
                 }
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none ring-acplus-teal focus:bg-white focus:ring-2"
               />
@@ -324,6 +393,53 @@ export default function LogsPage() {
           </form>
 
           <div className="flex flex-wrap items-center gap-2">
+            {tab === "cloudwatch" ? (
+              <>
+                <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200">
+                  {(cwData?.groups?.length
+                    ? cwData.groups
+                    : [
+                        { id: "servicev2", label: "ACP Service v2", group: "" },
+                        { id: "service", label: "ACP Service (legacy)", group: "" },
+                        { id: "dev", label: "ACP Dev", group: "" },
+                      ]
+                  ).map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setCwGroup(g.id)}
+                      className={cn(
+                        "rounded-lg px-2.5 py-1 text-xs font-semibold",
+                        cwGroup === g.id
+                          ? "bg-white text-acplus-teal-dark shadow"
+                          : "text-slate-500 hover:text-slate-800",
+                      )}
+                      title={g.group}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1 rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200">
+                  {CW_HOURS.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setCwHours(h.id)}
+                      className={cn(
+                        "rounded-lg px-2.5 py-1 text-xs font-semibold",
+                        cwHours === h.id
+                          ? "bg-white text-acplus-teal-dark shadow"
+                          : "text-slate-500 hover:text-slate-800",
+                      )}
+                    >
+                      {h.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+
             {tab === "logins" ? (
               <div className="flex items-center gap-1 rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200">
                 {DAY_OPTIONS.map((d) => (
@@ -401,6 +517,66 @@ export default function LogsPage() {
         </div>
 
         <div className="overflow-x-auto">
+          {tab === "cloudwatch" ? (
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-3 py-2.5">When</th>
+                  <th className="px-3 py-2.5">Level</th>
+                  <th className="px-3 py-2.5">Stream</th>
+                  <th className="px-3 py-2.5">Message</th>
+                  <th className="px-3 py-2.5" />
+                </tr>
+              </thead>
+              <tbody>
+                {(cwData?.events ?? []).map((ev, i) => (
+                  <tr
+                    key={ev.id || `cw-${i}`}
+                    className="border-t border-slate-100 align-top hover:bg-slate-50/70"
+                  >
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">
+                      {ev.timestamp
+                        ? new Date(ev.timestamp).toLocaleString()
+                        : "—"}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-xs font-semibold capitalize",
+                          ev.level === "error"
+                            ? "bg-red-100 text-red-700"
+                            : ev.level === "warn"
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-slate-100 text-slate-700",
+                        )}
+                      >
+                        {ev.level}
+                      </span>
+                    </td>
+                    <td className="max-w-[160px] truncate px-3 py-2.5 font-mono text-[10px] text-slate-400">
+                      {ev.stream || "—"}
+                    </td>
+                    <td className="max-w-md px-3 py-2.5 text-xs text-slate-700">
+                      {ev.preview || "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCwCopied(false);
+                          setCwModal(ev);
+                        }}
+                        className="rounded-lg px-2.5 py-1 text-xs font-semibold text-acplus-teal-dark ring-1 ring-slate-200 hover:bg-slate-50"
+                      >
+                        View more
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+
           {tab === "crashes" ? (
             <table className="min-w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -559,56 +735,154 @@ export default function LogsPage() {
             </table>
           ) : null}
 
-          {!loadingList && !(list?.rows?.length) ? (
+          {tab !== "cloudwatch" && !loadingList && !(list?.rows?.length) ? (
             <p className="px-4 py-10 text-center text-sm text-slate-400">
               No rows for this filter.
             </p>
           ) : null}
+          {tab === "cloudwatch" && !cwLoading && !(cwData?.events?.length) ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-400">
+              No CloudWatch events for this window.
+            </p>
+          ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
-          <p className="text-xs text-slate-500">
-            {total === 0
-              ? "0 results"
-              : `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${total.toLocaleString()}`}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-slate-500">
-              Rows
-              <select
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
-              >
-                {PAGE_SIZES.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+        {tab === "cloudwatch" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+            <p className="text-xs text-slate-500">
+              {(cwData?.events?.length ?? 0).toLocaleString()} events
+              {cwData?.region ? ` · ${cwData.region}` : ""}
+              {cwData?.fetchedAt
+                ? ` · ${new Date(cwData.fetchedAt).toLocaleString()}`
+                : ""}
+            </p>
             <button
               type="button"
-              disabled={page <= 1 || loadingList}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
+              disabled={cwLoading}
+              onClick={() => void loadCloudWatch()}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
             >
-              <ChevronLeft className="h-3.5 w-3.5" /> Prev
-            </button>
-            <span className="text-xs font-medium text-slate-600">
-              Page {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages || loadingList}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
-            >
-              Next <ChevronRight className="h-3.5 w-3.5" />
+              Refresh
             </button>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+            <p className="text-xs text-slate-500">
+              {total === 0
+                ? "0 results"
+                : `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${total.toLocaleString()}`}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-1.5 text-xs text-slate-500">
+                Rows
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                >
+                  {PAGE_SIZES.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                disabled={page <= 1 || loadingList}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+              <span className="text-xs font-medium text-slate-600">
+                Page {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages || loadingList}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
+              >
+                Next <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {cwModal ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setCwModal(null)}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+              <div>
+                <h3 className="text-lg font-semibold text-acplus-heading">
+                  CloudWatch event
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {cwModal.timestamp
+                    ? new Date(cwModal.timestamp).toLocaleString()
+                    : "—"}
+                  {cwData?.groupName ? ` · ${cwData.groupName}` : ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(cwModal.message);
+                    setCwCopied(true);
+                    window.setTimeout(() => setCwCopied(false), 1600);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-acplus-gradient px-3 py-1.5 text-xs font-semibold text-white shadow"
+                >
+                  {cwCopied ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {cwCopied ? "Copied" : "Copy"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCwModal(null)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="grid gap-3 border-b border-slate-100 px-5 py-4 sm:grid-cols-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                  Level
+                </p>
+                <p className="text-sm capitalize text-slate-800">{cwModal.level}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                  Stream
+                </p>
+                <p className="break-all text-sm text-slate-800">
+                  {cwModal.stream || "—"}
+                </p>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
+              <pre className="whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-emerald-100">
+                {cwModal.message || "(empty)"}
+              </pre>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {crashModal ? (
         <div

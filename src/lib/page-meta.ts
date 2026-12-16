@@ -11,7 +11,7 @@ export function getPageSubtitle(pathname: string): string {
     return "Hosts, SSL, integrations, and jobs across the ACPlus estate.";
   }
   if (pathname.startsWith("/logs")) {
-    return "Crash, curl outbound, and login sessions from DB — with filters & paging.";
+    return "DB crash/curl/login + CloudWatch ACP Elastic Beanstalk log groups.";
   }
   if (pathname.startsWith("/support")) {
     return "Paste a ticket, route the platform, draft a customer-ready reply.";

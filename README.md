@@ -32,7 +32,13 @@ Open the printed localhost URL → **Enter demo dashboard**.
 
 ## CloudWatch
 
-One AWS account is enough. Need **Logs read** on each service log group (ATA, ACP API, CMS if logged, crash groups) — not a separate CloudWatch product per app.
+Configured in env (`CLOUDWATCH_LOG_GROUPS_JSON` + `AWS_REGION` + optional keys):
+
+- `/aws/elasticbeanstalk/acp/servicev2/logs` — ACP Service v2
+- `/aws/elasticbeanstalk/acp/service/logs` — ACP Service (legacy)
+- `/aws/elasticbeanstalk/acp/dev/logs` — ACP Dev
+
+Need IAM **logs:FilterLogEvents** (and describe) on those groups.
 
 ## Context
 
