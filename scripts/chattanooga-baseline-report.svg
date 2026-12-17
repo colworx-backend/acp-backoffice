@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f4f8"/>
+      <stop offset="100%" stop-color="#e8eef5"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#1a2332" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect x="40" y="36" width="1200" height="648" rx="16" fill="#ffffff" filter="url(#shadow)"/>
+
+  <!-- Header -->
+  <text x="72" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#1a2332">NHC Chattanooga — Baseline Check</text>
+  <text x="72" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6b7a8d">Prod DB · read-only · Dec 16, 2026</text>
+
+  <rect x="980" y="68" width="220" height="40" rx="8" fill="#e6f6ec" stroke="#b8e0c5"/>
+  <text x="1090" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1b7a3d">BACKEND OK</text>
+
+  <line x1="72" y1="136" x2="1208" y2="136" stroke="#e5ebf2"/>
+
+  <!-- Linda panel -->
+  <rect x="72" y="160" width="360" height="380" rx="12" fill="#fafbfc" stroke="#e5ebf2"/>
+  <text x="92" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#6b7a8d" letter-spacing="1">LINDA HORTON</text>
+  <text x="92" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1a2332">Golf / FEV₁</text>
+  <text x="92" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Baselines: <tspan font-weight="700" fill="#1a2332">2</tspan> · Exercises: <tspan font-weight="700" fill="#1a2332">1</tspan></text>
+  <text x="92" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Last: <tspan font-weight="700" fill="#1a2332">14:20 → 14:22</tspan></text>
+  <text x="92" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#1b7a3d">(~2 min · session linked)</text>
+  <text x="92" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Baseline value: <tspan font-weight="700" fill="#1a2332">1.71 L</tspan></text>
+  <text x="92" y="408" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6b7a8d">First trials</text>
+  <text x="92" y="436" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#1a2332">1.71 / 1.39 / 0.67</text>
+
+  <!-- Teresa panel -->
+  <rect x="460" y="160" width="360" height="380" rx="12" fill="#fafbfc" stroke="#e5ebf2"/>
+  <text x="480" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#6b7a8d" letter-spacing="1">TERESA D HORTON</text>
+  <text x="480" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1a2332">Blowfish / FIVC</text>
+  <text x="480" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Baselines: <tspan font-weight="700" fill="#1a2332">9</tspan> · Exercises: <tspan font-weight="700" fill="#1a2332">5</tspan></text>
+  <text x="480" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Last: <tspan font-weight="700" fill="#1a2332">14:33 → 14:35</tspan></text>
+  <text x="480" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#1b7a3d">(~2 min · session linked)</text>
+  <text x="480" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">Today baseline: <tspan font-weight="700" fill="#1a2332">1.19 L</tspan></text>
+  <text x="480" y="408" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6b7a8d">Earlier Golf peak</text>
+  <text x="480" y="436" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#1a2332">1.29 L</text>
+
+  <!-- Stuck panel -->
+  <rect x="848" y="160" width="360" height="380" rx="12" fill="#fff8f0" stroke="#f0d4b0"/>
+  <text x="868" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#9a5b12" letter-spacing="1">DEC 15 — STUCK (TERESA)</text>
+  <text x="868" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">3-breath trials saved,</text>
+  <text x="868" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#334155">then no session / exercise</text>
+
+  <rect x="868" y="280" width="320" height="160" rx="8" fill="#ffffff" stroke="#eed9bf"/>
+  <text x="884" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7a8d">Blowfish trials</text>
+  <text x="884" y="334" font-family="Consolas, monospace" font-size="13" fill="#1a2332">1.19 / 0.82 / 0.89 → 1.19 L</text>
+  <text x="884" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7a8d">Golf trials</text>
+  <text x="884" y="392" font-family="Consolas, monospace" font-size="13" fill="#1a2332">0.57 / 0.64 / 0.96 → 0.96 L</text>
+  <text x="884" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2332">ARA FEV₁: <tspan font-weight="700">1.18 L</tspan></text>
+
+  <text x="868" y="480" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#9a5b12">Client / post-baseline flow</text>
+  <text x="868" y="504" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7a8d">Not an API / DB outage</text>
+
+  <!-- Footer -->
+  <line x1="72" y1="568" x2="1208" y2="568" stroke="#e5ebf2"/>
+  <rect x="72" y="590" width="150" height="32" rx="6" fill="#eef2f7"/>
+  <text x="147" y="611" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2332">14d: 11 baselines</text>
+  <rect x="234" y="590" width="160" height="32" rx="6" fill="#eef2f7"/>
+  <text x="314" y="611" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2332">6 missing session</text>
+  <rect x="406" y="590" width="120" height="32" rx="6" fill="#eef2f7"/>
+  <text x="466" y="611" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2332">5 exercises</text>
+
+  <text x="1208" y="612" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">Suzanne RocheDalton · App 10.8 (19.3) · iPad 9</text>
+</svg>
